@@ -266,3 +266,55 @@ h1 {
   .battle-top { grid-template-columns: 1fr; }
   body { overflow: auto; }
 }
+
+/* ---- v3: sea picker, Surge meter, codex, medals ---- */
+.sea-picker { display: flex; gap: 10px; margin: 14px 0 4px; flex-wrap: wrap; }
+.sea-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 9px 14px; border-radius: 12px; cursor: pointer; text-align: left;
+  background: rgba(5,24,38,.72); border: 1px solid rgba(169,198,207,.35);
+  color: #cfe8ef; font: inherit; transition: border-color .15s, background .15s;
+}
+.sea-btn strong { font-size: 16px; color: #e8f4f6; }
+.sea-btn span { font-size: 12px; color: #a9c6cf; }
+.sea-btn:hover { border-color: rgba(242,193,78,.7); }
+.sea-btn.sea-on { border-color: #f2c14e; background: rgba(58,42,8,.72); box-shadow: 0 0 14px rgba(242,193,78,.35); }
+.sea-btn.sea-on strong { color: #ffe9a8; }
+
+.surge-meter { display: flex; gap: 6px; align-items: center; justify-content: center; margin-top: 6px; }
+.surge-label { font-size: 11px; letter-spacing: .22em; color: #a9c6cf; margin-right: 2px; }
+.surge-pip {
+  font-size: 12px; padding: 3px 9px; border-radius: 999px;
+  border: 1px solid rgba(169,198,207,.3); color: #8fb2bd; background: rgba(5,24,38,.6);
+}
+.surge-pip.surge-on {
+  color: #0b2233; font-weight: 700; border-color: var(--suit);
+  background: var(--suit); box-shadow: 0 0 12px var(--suit);
+}
+
+.codex-screen { max-width: 1180px; margin: 0 auto; padding: 28px 22px 60px; overflow-y: auto; height: 100vh; }
+.codex-suit { font-size: 26px; margin: 30px 0 12px; }
+.codex-suit span { font-size: 14px; color: #a9c6cf; font-style: italic; margin-left: 10px; }
+.codex-row { display: flex; flex-wrap: wrap; gap: 14px; }
+.codex-relics { display: flex; flex-wrap: wrap; gap: 14px; }
+.codex-relic { width: 210px; }
+
+.medals { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 6px 0; }
+.medal {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 16px;
+  border-radius: 12px; border: 1px solid rgba(242,193,78,.65);
+  background: rgba(58,42,8,.55); text-align: center;
+}
+.medal strong { color: #ffe9a8; font-size: 16px; }
+.medal span { color: #cfe8ef; font-size: 12.5px; }
+.campaign-score { font-size: 17px; color: #cfe8ef; }
+.campaign-score strong { color: #ffe9a8; font-size: 22px; }
+
+/* Rare cards catch the light: a slow foil sheen across the face. */
+.rarity-rare { position: relative; overflow: hidden; }
+.rarity-rare::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,233,168,.28) 48%, transparent 62%);
+  background-size: 250% 100%; animation: foil-sheen 3.6s ease-in-out infinite;
+}
+@keyframes foil-sheen { 0% { background-position: 120% 0; } 55%, 100% { background-position: -40% 0; } }

@@ -52,6 +52,16 @@ export const CARD_POOL = [
   { id: 'crown-of-stars', suit: 'star', name: 'Crown of Stars', cost: 4, rarity: 'rare', motif: 'crown', fx: { dmg: 7, heal: 4, tide: 1 }, text: 'Deal 7 damage. Heal 4. Push the tide 1.', flavor: 'The other crown. The one that stayed dry.' },
   { id: 'omen-gull', suit: 'star', name: 'Omen Gull', cost: 1, rarity: 'common', motif: 'gull', fx: { draw: 1, shield: 3 }, text: 'Draw a card. Gain 3 shield.', flavor: 'It knows. It is not telling.' },
   { id: 'tide-oracle', suit: 'star', name: 'Tide Oracle', cost: 2, rarity: 'uncommon', motif: 'eye', fx: { tide: 2, draw: 1 }, text: 'Push the tide 2. Draw a card.', flavor: 'She reads the water like a letter.' },
+
+  // ---- v3 additions: one new answer per suit, plus two legendaries that
+  // reward the tide thresholds the whole game is about. Drafting one of
+  // these changes how the King duel plays, not just its numbers. ----
+  { id: 'glass-harbour', suit: 'ember', name: 'Glass Harbour', cost: 3, rarity: 'uncommon', motif: 'flare', fx: { dmg: 5, draw: 1 }, text: 'Deal 5 damage. Draw a card.', flavor: 'Every window lit. Nobody home.' },
+  { id: 'second-moon', suit: 'tide', name: 'The Second Moon', cost: 4, rarity: 'rare', motif: 'moon', fx: { tide: 3, shield: 4, draw: 1 }, text: 'Push the tide 3. Gain 4 shield. Draw a card.', flavor: 'The court kept a spare, for emergencies.' },
+  { id: 'anemone-choir', suit: 'thorn', name: 'Anemone Choir', cost: 2, rarity: 'uncommon', motif: 'coral', fx: { shield: 4, poison: 2, heal: 2 }, text: 'Gain 4 shield. Poison 2. Heal 2.', flavor: 'They sing in a key only drowning men hear.' },
+  { id: 'cartographer-ghost', suit: 'star', name: "Cartographer's Ghost", cost: 2, rarity: 'uncommon', motif: 'chart', fx: { draw: 2, shield: 2 }, text: 'Draw 2 cards. Gain 2 shield.', flavor: 'He still finishes maps. He just signs them wet.' },
+  { id: 'leviathan-bell', suit: 'tide', name: 'Leviathan Bell', cost: 5, rarity: 'rare', motif: 'whale', fx: { tide: 2, dmg: 7, draw: 1 }, text: 'Push the tide 2. Deal 7 damage. Draw a card.', flavor: 'Something below answers. Something below always answers.' },
+  { id: 'last-lantern', suit: 'ember', name: 'The Last Lantern', cost: 4, rarity: 'rare', motif: 'lantern', fx: { dmg: 8, heal: 3 }, text: 'Deal 8 damage. Heal 3.', flavor: 'Yours. Keep it lit. That is the whole job.' },
 ];
 
 export const CARD_BY_ID = Object.fromEntries(CARD_POOL.map((c) => [c.id, c]));

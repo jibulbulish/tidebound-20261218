@@ -1,4 +1,12 @@
-// Tidebound — Duel for the Drowned Crown (v2: the campaign up the stair).
+// Tidebound — Duel for the Drowned Crown (v3: codex, seas, and medals).
+//
+// v3 adds three things the table was missing: a choice of sea (Calm, Storm
+// or Maelstrom — keeper life and energy scale, and the campaign score knows
+// which sea you climbed), the Sunken Codex (every card and relic in the
+// game, browsable from the title screen, grouped by suit), and medals on
+// the victory screen that name how you won. The battle table also gained a
+// Surge meter: the suits you have already played this turn sit lit, so the
+// combo you are building is visible before you commit to it.
 //
 // One shared tide track (-6..+6) is the whole argument of the game:
 //   tide >= +3  the keeper's hand lies open — you read its intent exactly
@@ -41,8 +49,17 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- game state ----------
+// The three seas: one campaign, three weathers. Storm is the game as
+// tuned; Calm is for learning the tide, Maelstrom is for bragging.
+const SEAS = {
+  calm: { name: 'Calm Sea', hpMult: 0.85, aiEnergyBonus: 0, scoreMult: 1, blurb: 'keepers at 85% life' },
+  storm: { name: 'Storm Sea', hpMult: 1, aiEnergyBonus: 0, scoreMult: 2, blurb: 'the game as tuned' },
+  maelstrom: { name: 'Maelstrom', hpMult: 1.2, aiEnergyBonus: 1, scoreMult: 4, blurb: 'keepers at 120% life, +1 energy' },
+};
+
 const G = {
-  screen: 'title', // title | battle | draft | victory | defeat
+  screen: 'title', // title | codex | battle | draft | victory | defeat
+  sea: 'storm',
   stage: 0,
   deckIds: [...STARTING_DECK],
   relics: [],
@@ -86,7 +103,10 @@ function startDuel() {
   const opp = OPPONENTS[G.stage];
   const player = newSide(G.playerMaxHp, G.deckIds);
   player.hp = G.playerHp;
-  const ai = newSide(opp.hp, aiDeckIds(opp));
+  const sea = SEAS[G.sea];
+  const ai = newSide(Math.round(opp.hp * sea.hpMult), aiDeckIds(opp));
+  ai.maxEnergy += sea.aiEnergyBonus;
+  ai.energy = ai.maxEnergy;
   G.duel = {
     opp, player, ai,
     tide: hasRelic('salt-crown') ? 2 : 0,
@@ -267,7 +287,7 @@ async function endTurn() {
 
   poisonTick(d.ai, d.opp.name);
   if (checkEnd()) return;
-  d.ai.maxEnergy = d.round >= 5 ? 5 : 4;
+  d.ai.maxEnergy = (d.round >= 5 ? 5 : 4) + SEAS[G.sea].aiEnergyBonus;
   d.ai.energy = d.ai.maxEnergy;
   drawCards(d.ai, 2);
   d.aiPlayedSuits = [];
@@ -379,6 +399,20 @@ function relicBar() {
   }).join('')}</div>`;
 }
 
+// The Surge meter: suits already played this turn burn bright, because a
+// second card of a lit suit triggers that suit's Surge. It turns the combo
+// from a rule you remember into a thing you can see on the table.
+function surgeMeter() {
+  const d = G.duel;
+  const lit = d.turn === 'player' ? d.playedSuits : d.aiPlayedSuits;
+  const pips = Object.entries(SUITS).map(([key, s]) => {
+    const on = lit.includes(key);
+    return `<span class="surge-pip ${on ? 'surge-on' : ''}" style="--suit:${s.color}"
+      title="${s.name} Surge: ${SURGE[key].text}">${s.glyph} ${on ? 'lit' : s.name}</span>`;
+  }).join('');
+  return `<div class="surge-meter"><span class="surge-label">SURGE</span>${pips}</div>`;
+}
+
 function renderBattle() {
   const d = G.duel;
   const revealed = d.tide >= 3;
@@ -424,6 +458,7 @@ function renderBattle() {
         <div class="table-star">✦</div>
         <div class="table-score">you ${d.player.hp} — ${d.ai.hp} ${esc(d.opp.name.replace('The ', ''))}</div>
         ${intent ? `<div class="intent">◉ intent: <strong>${esc(intent.card.name)}</strong> · ${esc(intent.label)}</div>` : ''}
+        ${surgeMeter()}
         ${relicBar()}
       </div>
       <div class="table-slot">${d.table.player ? cardHtml(d.table.player, { small: true }) : '<div class="slot-empty">your last card</div>'}</div>
@@ -464,9 +499,16 @@ function renderTitle() {
         <p>${Object.values(SUITS).map((s) => `<span style="color:${s.color}">${s.glyph} ${s.name}</span> ${s.verb}`).join(' · ')}</p>
         <p>Two cards of one suit in a turn trigger a <strong>Surge</strong>.</p>
       </div>
+      <div class="sea-picker" role="group" aria-label="Choose your sea">
+        ${Object.entries(SEAS).map(([key, s]) => `
+          <button class="sea-btn ${G.sea === key ? 'sea-on' : ''}" data-action="sea" data-id="${key}">
+            <strong>${s.name}</strong><span>${s.blurb} · score ×${s.scoreMult}</span>
+          </button>`).join('')}
+      </div>
       <div class="title-actions">
         <button class="btn btn-big" data-action="campaign">⚓ Take the stair — 3 duels</button>
         <button class="btn btn-ghost" data-action="quick">Quick duel vs the King</button>
+        <button class="btn btn-ghost" data-action="codex">✦ The Sunken Codex — all ${CARD_POOL.length} cards</button>
       </div>
     </div>
     <div class="title-right">
@@ -480,6 +522,50 @@ function renderTitle() {
       <div class="hero-fan">${heroes.map((c, i) => `<div class="hero-card" style="--tilt:${(i - 1.5) * 5}deg">${cardHtml(c, { small: true })}</div>`).join('')}</div>
     </div>
   </section>`;
+}
+
+// The Sunken Codex: the whole pool and every relic, grouped by suit, so a
+// draft pick is never a guess. Read-only; the stair is still the game.
+function renderCodex() {
+  const bySuit = Object.entries(SUITS).map(([key, s]) => `
+    <h2 class="codex-suit" style="color:${s.color}">${s.glyph} ${s.name} — ${s.verb}
+      <span>Surge: ${SURGE[key].text}</span></h2>
+    <div class="codex-row">${CARD_POOL.filter((c) => c.suit === key)
+      .map((c) => cardHtml(makeCard(c.id), { small: true })).join('')}</div>`).join('');
+  app.innerHTML = `
+  <section class="codex-screen">
+    <div class="draft-head">
+      <div class="title-crown">✦</div>
+      <h1>The Sunken Codex</h1>
+      <p>All ${CARD_POOL.length} cards of the drowned court, and the relics on its stair.
+        Two cards of one suit in a turn trigger that suit's Surge.</p>
+      <button class="btn btn-big" data-action="title">⚓ Back to the stair</button>
+    </div>
+    ${bySuit}
+    <h2 class="codex-suit" style="color:#f2c14e">♛ Relics <span>one after each keeper</span></h2>
+    <div class="codex-relics">${RELICS.map((r) => `
+      <div class="relic-pick codex-relic">${relicIcon(r.icon)}<strong>${esc(r.name)}</strong><p>${esc(r.text)}</p></div>`).join('')}
+    </div>
+  </section>`;
+}
+
+// Medals name how the campaign was won; the score prices the sea it was
+// won on. Both are pure functions of the run's own statistics.
+function medals() {
+  const s = G.stats;
+  const out = [];
+  if (s.surges >= 5) out.push(['Surge Master', `${s.surges} Surges in one climb`]);
+  if (s.damageDealt >= 70) out.push(['Bell-Ringer', `${s.damageDealt} damage dealt`]);
+  if (G.playerHp >= 20) out.push(['Dry Boots', `finished with ${G.playerHp} life`]);
+  if (s.rounds <= 10) out.push(['Swift Stair', `the crown in ${s.rounds + 1} rounds`]);
+  if (G.sea === 'maelstrom') out.push(['Maelstrom Captain', 'the worst water, commanded']);
+  if (!out.length) out.push(['Crown-Bearer', 'the tide, commanded once']);
+  return out;
+}
+function campaignScore() {
+  const s = G.stats;
+  const base = 1000 + s.damageDealt * 10 + s.surges * 50 + G.playerHp * 15 - s.rounds * 20;
+  return Math.max(0, base) * SEAS[G.sea].scoreMult;
 }
 
 function renderDraft() {
@@ -525,6 +611,11 @@ function renderVictory() {
     <p class="end-story">${esc(OPPONENTS[2].defeatLine)} Every bell in the sunken city rings once, for you —
       and the deck that did it was built one draft at a time, up the whole drowned stair.</p>
     ${statsHtml()}
+    <div class="medals">${medals().map(([name, why]) => `
+      <div class="medal"><strong>♛ ${esc(name)}</strong><span>${esc(why)}</span></div>`).join('')}
+    </div>
+    <p class="campaign-score">Campaign score <strong>${campaignScore().toLocaleString('en-US')}</strong>
+      on the ${SEAS[G.sea].name} (×${SEAS[G.sea].scoreMult})</p>
     ${G.relics.length ? `<p class="hint">Relics carried: ${G.relics.map((id) => RELICS.find((r) => r.id === id).name).join(' · ')}</p>` : ''}
     <div class="title-actions">
       <button class="btn btn-big" data-action="campaign">⚓ Duel again — new campaign</button>
@@ -554,6 +645,7 @@ function renderDefeat() {
 
 function render() {
   if (G.screen === 'title') renderTitle();
+  else if (G.screen === 'codex') renderCodex();
   else if (G.screen === 'battle') renderBattle();
   else if (G.screen === 'draft') renderDraft();
   else if (G.screen === 'victory') renderVictory();
@@ -569,6 +661,8 @@ app.addEventListener('click', (e) => {
   else if (action === 'end') endTurn();
   else if (action === 'campaign') startCampaign(false);
   else if (action === 'quick') startCampaign(true);
+  else if (action === 'sea') { G.sea = el.dataset.id; sfx.click(); render(); }
+  else if (action === 'codex') { G.screen = 'codex'; sfx.click(); render(); }
   else if (action === 'title') { G.screen = 'title'; render(); }
   else if (action === 'draft-card') chooseDraftCard(el.dataset.id);
   else if (action === 'draft-relic') chooseRelic(el.dataset.id);
@@ -606,6 +700,7 @@ function stageScene(name) {
     d.ai.hand = ['ninth-wave', 'widow-thorn', 'barnacle-aegis', 'gilded-comet'].map(makeCard);
     d.table.player = makeCard('moonpull');
     d.table.ai = makeCard('kelp-snare');
+    d.playedSuits = ['tide', 'ember']; // the Surge meter shows both lit
     d.log = ['You play Moonpull — tide +4, and his hand lies open.', 'Tide Surge! tide +1, draw 1. Your move, Captain.'];
     G.banner = { text: 'Tide Surge', sub: 'tide +1 · draw 1' };
     render();
