@@ -15,12 +15,17 @@ built around a single shared tide track from −6 to +6:
 - **Tide −3 / −6** — the same gifts belong to him. The water takes sides, and you move it.
 
 Four suits with distinct jobs (Ember strikes, Tide moves the water, Thorn
-guards and poisons, Star bends luck), a 34-card pool with painted SVG card
+guards and poisons, Star bends luck), a 40-card pool with painted SVG card
 faces, **Surge** combos for the second card of a suit in a turn, shield and
 poison, an opponent that plans whole turns and chases its own Surges, and —
 between duels — a **card draft and a relic** (Salt Crown, Star Compass,
 Widow's Thread…), so the deck that faces the King is one you built on the way
-up. Synthesized WebAudio bells and surf, mouse and keyboard play
+up — plus a visible **Surge meter** on the table (suits already played this turn burn
+lit, so the combo is seen before it is committed), three **seas** to climb
+on — Calm, Storm, Maelstrom, scaling keeper life and energy and the
+campaign score — the **Sunken Codex** browsing all 40 cards and every
+relic by suit, and **medals** on the victory screen naming how you won.
+Synthesized WebAudio bells and surf, mouse and keyboard play
 (`1`–`7`, `Enter`, `M`), title / battle / draft / victory / defeat screens,
 and a quick-duel mode straight against the King.
 
