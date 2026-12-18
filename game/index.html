@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidebound — Duel for the Drowned Crown</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<main id="stage" aria-label="Tidebound card game">
+  <div id="sea" aria-hidden="true"></div>
+
+  <header id="hud">
+    <div class="fighter foe">
+      <div class="portrait king" aria-hidden="true"><span>♛</span></div>
+      <div class="meta">
+        <div class="name">THE DROWNED KING <em id="foe-title">keeper of the sunken court</em></div>
+        <div class="bar hp"><i id="foe-hp-fill"></i><b id="foe-hp">34 / 34</b></div>
+        <div class="pips" id="foe-status"></div>
+      </div>
+      <div class="deckpile" title="Opponent deck"><span id="foe-deck">24</span><small>DECK</small></div>
+    </div>
+
+    <section id="tidewrap" aria-label="Tide track">
+      <div class="tide-label"><span>◀ HIS TIDE</span><strong id="tide-word">THE TIDE IS STILL</strong><span>YOUR TIDE ▶</span></div>
+      <div id="tide-track"><i id="tide-fill"></i><b id="tide-moon">☾</b></div>
+      <div id="tide-note">At +3 his hand is revealed. At +6 your cards strike +2.</div>
+    </section>
+
+    <div class="fighter you">
+      <div class="portrait captain" aria-hidden="true"><span>⚓</span></div>
+      <div class="meta">
+        <div class="name">YOU — CAPTAIN OF THE LANTERN <em id="turn-word">your move</em></div>
+        <div class="bar hp mine"><i id="you-hp-fill"></i><b id="you-hp">34 / 34</b></div>
+        <div class="pips" id="you-status"></div>
+      </div>
+      <div class="energy" title="Energy"><span id="energy-orbs"></span><small id="energy-word">3 ENERGY</small></div>
+      <div class="deckpile" title="Your deck"><span id="you-deck">24</span><small>DECK</small></div>
+    </div>
+  </header>
+
+  <section id="table">
+    <div id="foe-hand" class="hand foe-hand" aria-label="Opponent hand"></div>
+    <div id="arena">
+      <div id="played-foe" class="played"></div>
+      <div id="versus"><span id="round-word">ROUND 1</span><strong>✦</strong><small id="score-word">first to sink the other</small></div>
+      <div id="played-you" class="played"></div>
+    </div>
+    <div id="log" aria-live="polite"></div>
+    <div id="your-hand" class="hand your-hand" aria-label="Your hand"></div>
+  </section>
+
+  <footer id="controls">
+    <button id="end-turn" type="button">End turn <kbd>Enter</kbd></button>
+    <div id="hint">Click a card — or press <kbd>1</kbd>–<kbd>7</kbd> — to play it. Two cards of one suit in a turn trigger a <b>Surge</b>.</div>
+    <button id="sound" type="button" aria-pressed="true">♪ sound on</button>
+  </footer>
+
+  <section id="overlay" class="show">
+    <div class="panel" id="overlay-panel"></div>
+  </section>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
