@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: MIT
-// Tidebound — Duel for the Drowned Crown: hand-in program (Node 22, standard library only).
-// Copies game/ and screenshots/ beside this file into the output directory and writes
-// dossier.json with the kit's vendored buildDossier, under the scorer's caps.
+// Tidebound — Duel for the Drowned Crown: hand-in program (Node 22, stdlib only).
+// The game is a three-duel campaign up a drowned stair, built around one
+// shared tide track: at +3 the keeper's hand lies open, at +6 your cards
+// strike +2, and below zero the same gifts belong to him. Between duels you
+// draft a card and take a relic, so the deck that faces the Drowned King is
+// one you built. This program copies game/ and screenshots/ into the output
+// directory and writes dossier.json with the kit's vendored buildDossier.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
